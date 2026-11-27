@@ -1,0 +1,14 @@
+Résumé Equalizer — browser rebuild
+
+Based on https://github.com/Pythonidaer/resume_equalizer
+Original group project: Jonathan Hammond and Andrew Clarkson.
+Original README thanks Mohammed Ahmed for help with NLTK deployment.
+Copyright (c) 2022 Jonathan M. Hammond. MIT licensed.
+Full original notice: licenses/ORIGINAL-MIT.txt
+
+Runtime dependencies:
+- winkNLP, GRAYPE Systems Private Limited, MIT: licenses/WINK-NLP-MIT.txt
+- wink-eng-lite-web-model, GRAYPE Systems Private Limited, MIT: licenses/WINK-MODEL-MIT.txt
+- PDF.js, Mozilla and individual contributors, Apache 2.0: licenses/PDFJS-APACHE.txt
+
+No original Flask, PDF Miner, NLTK, Bootstrap, or jQuery runtime is shipped.

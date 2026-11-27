@@ -1,93 +1,91 @@
-# Resumé Equalizer
+# Résumé Equalizer
 
-_Job Description PDF parser that returns unique keywords organized by Parts Of Speech (POS). Created with Python, Flask, PDF Miner and Natural Language Processing._
+A standalone browser-local JavaScript rebuild of [Pythonidaer/resume_equalizer](https://github.com/Pythonidaer/resume_equalizer). The sequential workspace accepts pasted text or a PDF, organizes contextual parts of speech, and highlights matching words/phrases in an uploaded résumé PDF.
 
-[View Deployed Application Here.](https://resumeequalizer.herokuapp.com/)
+## Attribution and license
 
-# Installation
+The original group project was created by Jonathan Hammond and Andrew Clarkson. Its README thanks Mohammed Ahmed for assistance with NLTK deployment. The original MIT license, Copyright (c) 2022 Jonathan M. Hammond, is preserved in LICENSE and distributed under public/licenses. Runtime notices are served at NOTICE.txt under the deployment base path. PDF text-layer styling is adapted from PDF.js under its included Apache 2.0 license. This repository now contains the browser implementation. The original Flask/NLTK version remains available in Git history.
 
-1. Clone repository to your local device
-2. `pip install` the requirements.txt dependencies - You may also need to download [nltk](https://www.nltk.org/data.html).
-3. May work best in a virtual environment (venv).
-4. Test by running app with `python app.py`
-5. If you run into any issues, feel free to reach out and I will try to assist via LinkedIn.
+Before rebuilding, README.md, app.py, templates/index.html, templates/output.html, and LICENSE were reviewed through GitHub. The original tagged each cleaned token separately with NLTK. This rebuild sends the full original document to winkNLP before grouping. It does not claim equivalence with the broader NLTK toolkit or identical accuracy.
 
-# User Story
+## Run
 
-```
-GIVEN a user looking to tailor a resumé and/or cover letter
-WHEN I upload a Job Description pdf
-THEN I see an accordion component of unique words from the pdf, categorized by Parts Of Speech
-WHEN I click on a panel
-THEN I see a full list of words relating to that Part Of Speech
-WHEN I click the filter icon
-THEN I can choose to view only Nouns | Adjectives | Verbs | Miscellaneous / etc.
-WHEN I click the red "x" on a panel
-THEN that panel gets removed permanently from the page (re-upload a pdf to view again)
-WHEN I want to use these words to add to my resumé and/or cover letter
-THEN each word available in the accordion panel were words parsed from the PDF I uploaded
+Use Node 24 or newer.
+
+```sh
+npm ci
+npm run dev
+npm test
+npm run build
 ```
 
-# How to Use
+Pinned runtime packages: winkNLP 2.4.0, wink-eng-lite-web-model 1.8.1, PDF.js 6.5.438, bundled with Vite 8.4.0. Models, workers, character maps, font data and WASM assets are self-hosted. Documents and text are processed in browser memory. The attached personal résumé was used locally for QA; it is not bundled in the Site or source repository.
 
-1. Click the "Choose File" button or drag and drop a Job Description pdf to the "No file chosen" input.
-2. Click "Upload".
-3. Click a grey panel ("JJ: adjective") to expand and see all the words available in this section.
-4. Click the filter icon to choose between Nouns, Adjectives, Verbs and Miscellanous POS.
-5. Click the red "x" on any panel to permanently remove it from the page.
-6. Expand each tab you like to easily choose from words as you tailor your documents.
-7. Please feel free to [Buy Me A Coffee!](https://www.buymeacoffee.com/jonamichahammo)
+The predev and prebuild scripts copy character maps, standard fonts, WASM files and their bundled licenses from the pinned PDF.js dependency. These generated assets are ignored by Git and included in dist. No CDN is required at runtime.
 
-# Usage
+## Deploy
 
-This repo contains a Group Project created by [Jonathan Hammond](https://www.linkedin.com/in/jonamichahammo/) and [Andrew Clarkson](linkedin.com/in/andrewtclarkson/). Special thanks to [Mohammed Ahmed](https://www.linkedin.com/in/mohakc/) who greatly assisted with troubleshooting errors experienced when we first attempted to deploy an app with nltk to Heroku.
+The production build is a static site in `dist/`; no Python server or backend is required. Vite uses relative asset paths for root and subdirectory hosting.
 
-Feel free to inspect the code and make it your own. This product utilized:
+### GitHub Pages
 
-- Heroku CLI to deploy from the command line
-- Bootstrap and custom CSS ([Kevin Powell](https://www.kevinpowell.co/) always saves the day)
-- Flask, a Python microframework, and Jinja, an extensible templating engine
-- PDF Miner, a Python library that transforms pdfs into string text
-- python-dotenv, a Python library that allowed me to access variables from my .env file
-- gunicorn, a aPython WSGI HTTP Server, which allowed me to deploy my Heroku application
-- NLTK, a platform that allowed me to work with human language data ([The P.O.S. part](https://www.nltk.org/book/ch05.html)).
+In Settings → Pages, set Source to **GitHub Actions**. The included Pages workflow runs tests, builds, uploads `dist/`, and deploys on pushes to `main`. After enabling Pages, run **Deploy Pages** from Actions if the initial push did not deploy.
 
-# Credits
+### Vercel or another static host
 
-[When I couldn't even pip install](https://stackoverflow.com/questions/31172719/pip-install-access-denied-on-windows)
+Import this repository, use Node 24, install with `npm ci`, build with `npm run build`, and publish `dist/`. Vercel settings are included. No environment variables are required.
 
-[Categorizing and Tagging in NLTK](https://www.nltk.org/book/ch05.html)
+## Workflow
 
-[I Learned NLTK from this YouTube video!](https://www.youtube.com/watch?v=X2vAabgKiuM)
+1. Input: Paste text or choose a PDF; Analyze advances on success. The button supplies the analysis loading message; PDF page extraction can supply contextual progress. Validation failures remain on Input.
+2. Keywords: Only nonempty categories appear. Each accordion has its own bordered box and starts closed. Categories has a local underline and a collapsed checkbox disclosure. Filters control category visibility, independently of accordion expansion. Hiding a category clears its selections. Copy appears only for selected words and copies each selected spelling once. Clipboard failures provide an announced manual-copy field. The Copy button remains red; its green success confirmation is aligned inside the header's content boundary with spacing and no shadow.
+3. Résumé: Continue compares selected keywords when any are selected, otherwise keywords in the visible categories. The scope is stated on screen. Choose a résumé PDF and Compare résumé to see the actual PDF with green exact and amber dashed partial highlights. Controls toggle highlight types, navigate pages, and zoom. Highlighted text is also available as a readable list. Back preserves the source input and keyword state. Changing the source clears résumé state; changing keyword scope clears old highlights while retaining the chosen résumé file.
 
-[This PDF Miner YouTube video is simply amazing](https://www.youtube.com/watch?v=1TDS6-hYPDI&t=302s)
+## Copy bullet prompt
 
-[pprint for formatted prints](https://stackoverflow.com/questions/44689546/how-to-print-out-a-dictionary-nicely-in-python)
+Step 2 includes a secondary Copy bullet prompt button. It works before a résumé is uploaded. The copied text includes the complete analyzed job description plus all words in checked categories, independent of individual word selections. Unchecked category terms are omitted from the keyword section; the original job description remains complete.
 
-[Iterating through Python lists](https://www.askpython.com/python/list/iterate-through-list-in-python)
+The prompt asks the recipient to choose Perfect resume for role, Maximum resume for my experience, Optimal resume for my experience, or Add to global resume. It requests bullet-specific drafts, initial exact job-description phrasing with iterative wording adjustments, confirmation of relevant experience omitted from the attached résumé, and placeholders for unconfirmed details. Aspirational skill/accomplishment bullets are separated under Future master résumé. The user attaches their résumé separately in the receiving chat. No AI generation or résumé attachment is embedded in the clipboard payload.
 
-[A useful StackOverflow post](https://stackoverflow.com/questions/20646822/how-to-serve-static-files-in-flask)
+The existing Copy keywords button still copies only individually selected words. Both copy actions support an announced success confirmation and a labeled manual-copy field when clipboard access fails. Copy bullet prompt is disabled when all categories are unchecked. A research-backed résumé rules file remains a separate future task; no résumé-formatting research claims are built into this prompt.
 
-["Buy Me A Coffee" button by Sayed Rafeeq](https://codepen.io/syedrafeeq/pen/Brjezo)
+## Matching rules
 
-[That RuntimeWarning error that wasn't an issue](https://doc.scalingo.com/languages/python/nltk)
+- Exact: case-insensitive, NFC-normalized whole lexical tokens. C++, C#, .NET and Node.js remain whole tokens. Different technical spellings are not silently treated as equivalent.
+- Phrase: adjacent exact tokens are combined when the same consecutive tokens occur in the input. Whitespace and hyphens can separate words; sentence punctuation cannot be crossed. A phrase can cross PDF text-item boundaries, with each highlighted part mapped back to its original text run.
+- Partial: two different alphabetic ASCII English words share at least five starting letters, covering at least 70% of the longer word. For example, developed/developers can match. Short words, punctuation-bearing names, arbitrary substrings, synonyms and semantic equivalence do not qualify. Exact matches take priority.
+- There is no fit score, synonym inference, or automatic résumé rewriting.
 
-[Stripe Developers help with dotenv](https://www.youtube.com/watch?v=ecshCQU6X2U)
+## Structure
 
-[More dotenv](https://www.youtube.com/watch?v=ryVzkQAtpKQ)
+- src/core/analyze.js: one full-document contextual POS pass; original token spelling and offsets.
+- src/core/words.js: surface spelling restoration and case-insensitive category deduplication. No stemming, lemmatization, stopword removal, or British-to-American display normalization.
+- src/core/categories.js: explicit Universal POS mappings. Nouns, proper nouns, auxiliaries, verbs, adjectives, adverbs, pronouns, determiners, adpositions, conjunction types, numerals, particles and interjections remain distinct. X is Unclassified terms; unexpected tags are labeled explicitly. Punctuation, whitespace and standalone symbols are excluded.
+- src/core/state.js and src/main.js: source/analysis/filter/selection state, sequential navigation, focus, cancellation and clipboard handling. state.resume stores the résumé file, scope, extracted page text/layout, comparison spans, active page and zoom.
+- src/core/pdf-content.js and src/pdf-extraction.js: PDF validation, cancellable document lifetime, text extraction and character-to-text-item mappings.
+- src/core/compare.js: pure explicit lexical matching and per-run highlight offsets.
+- src/analysis-client.js, src/compare-client.js and src/workers: cancellable worker transport for NLP and matching.
+- src/resume-workspace.js: résumé lifecycle, stale-request guards, navigation, zoom and errors.
+- src/pdf-preview.js: PDF.js canvas and selectable text layer with DOM-safe highlight marks. One page is rendered at a time, with a six-million-pixel canvas limit and cancelled superseded renders.
+- src/render.js: safe keyword DOM rendering with native controls.
 
-[Even more dotenv](https://github.com/theskumar/python-dotenv)
+## Limits and known limitations
 
-[Secret Keys Demystified](https://stackoverflow.com/questions/22463939/demystify-flask-app-secret-key)
+English POS predictions remain imperfect, particularly for technical vocabulary and sentence-initial capitalization. For example, React is tagged VERB in one reviewed fixture. C++, C#, .NET and dotted identifiers are reconstructed after full-context tagging and inherit their first lexical component's model tag; no dictionary replaces those predictions. Words can appear under multiple tags when their contextual use differs, while copy deduplicates selected spelling.
 
-# Future Ideas
+Partial matching is a spelling heuristic, not semantic analysis. It can connect unrelated words with similar prefixes and miss related terms that do not satisfy the rule. Only the active selected/visible keyword scope is highlighted; unchecked grammatical groups are not compared implicitly.
 
-My next project idea for this includes a dashboard. I want to maybe utilize SQL Alchemy to allow for persistent storage of multiple pdfs. I also don't want to strip away duplicates. For example, if a pdf has 7 Python, 3 hardworking and 17 JavaScript keywords, I want to be able to compare that in a pie chart with multiple Job Descriptions to detect trends.
+PDF reading order follows the content stream with spacing inferred from line markers/positions. Multi-column layouts, tables, unusual font mappings, ligatures and hidden text can affect extraction, phrase adjacency or highlight placement. The canvas preserves the original PDF layout; text-layer highlights can be approximate with unusual encodings. OCR is excluded. Entirely image-only/blank documents fail explicitly; mixed PDFs warn about pages without text. Sparse scans with machine-readable headers cannot always be identified as scans.
 
-# Additional Features
+Limits: 60,000 extracted/input characters, 8 MB per PDF, 30 pages, 45-second processing timeout. Password-protected PDFs require an unlocked copy. Modern browsers with Web Workers are required. PDF preview zoom scrolls within its own container on narrow screens.
 
-Would love to make this look like the main Google Search page and not like Bootstrap.
+## Official references reviewed
 
-# License
+- https://winkjs.org/wink-nlp/wink-nlp-in-browsers.html
+- https://winkjs.org/wink-nlp/part-of-speech.html
+- https://github.com/winkjs/wink-eng-lite-web-model
+- https://mozilla.github.io/pdf.js/getting_started/
+- https://mozilla.github.io/pdf.js/api/draft/module-pdfjsLib-PDFPageProxy.html
+- The installed PDF.js TextLayer implementation and pdf_viewer.css.
 
-We've chosen an MIT License. Do what you'd like with this material.
+See VERIFICATION.md for executed checks.

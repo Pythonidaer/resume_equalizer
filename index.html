@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Analyze text and PDFs into selectable keywords by part of speech." />
+  <meta name="author" content="Jonathan Hammond; based on Résumé Equalizer by Jonathan Hammond and Andrew Clarkson" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>Résumé Equalizer</title>
+</head>
+<!-- Based on Pythonidaer/resume_equalizer by Jonathan Hammond and Andrew Clarkson.
+Copyright (c) 2022 Jonathan M. Hammond. MIT license and dependency notices: NOTICE.txt -->
+<body>
+  <main id="resume-equalizer" class="equalizer">
+    <header class="app-header"><span class="brand-square" aria-hidden="true"></span><h1>Résumé Equalizer</h1></header>
+    <div class="workspace">
+      <section id="input-step" class="input-column" aria-labelledby="input-heading">
+        <h2 id="input-heading" tabindex="-1">STEP 1: INPUT</h2>
+        <form id="input-form" novalidate>
+          <div class="input-tabs" role="tablist" aria-label="Input method">
+            <button id="paste-tab" type="button" role="tab" aria-selected="true" aria-controls="paste-panel" tabindex="0">Paste text</button>
+            <button id="pdf-tab" type="button" role="tab" aria-selected="false" aria-controls="pdf-panel" tabindex="-1">Upload PDF</button>
+          </div>
+          <div id="paste-panel" role="tabpanel" aria-labelledby="paste-tab">
+            <label for="source-text" class="input-label">Text to analyze</label>
+            <textarea id="source-text" placeholder="Paste a job description or other text…" aria-describedby="input-error" spellcheck="false"></textarea>
+          </div>
+          <div id="pdf-panel" role="tabpanel" aria-labelledby="pdf-tab" hidden>
+            <div class="file-area">
+              <svg aria-hidden="true" viewBox="0 0 48 56" class="file-icon"><path d="M8 2h22l12 12v40H8zM30 2v14h12M16 29h18M16 37h18M16 45h12"/></svg>
+              <label for="source-pdf" class="input-label">PDF document</label>
+              <input id="source-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="pdf-hint input-error" />
+              <p id="pdf-hint">Up to 8 MB · 30 pages</p>
+            </div>
+          </div>
+          <p id="input-error" class="message error" role="alert" hidden></p>
+          <button id="analyze" class="analyze-button" type="submit" aria-live="polite" aria-atomic="true">Analyze</button>
+          <p id="processing-status" class="message" role="status" aria-live="polite" aria-atomic="true"></p>
+        </form>
+      </section>
+      <section id="keywords-step" class="results-column" aria-labelledby="results-heading" aria-busy="false" hidden>
+        <div class="step-heading">
+          <h2 id="results-heading" tabindex="-1">STEP 2: KEYWORDS</h2>
+          <button id="back-to-input" class="back-button" type="button">Back to input</button>
+        </div>
+        <p id="pdf-status" class="message pdf-status" role="status" aria-live="polite"></p>
+        <div id="results"></div>
+        <p id="result-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div class="keyword-actions">
+          <div id="copy-bar" class="copy-bar" hidden>
+            <span id="selection-count"></span>
+            <button id="copy-keywords" type="button" class="copy-button">Copy keywords</button>
+          </div>
+          <button id="copy-bullet-prompt" type="button" class="copy-prompt-button">Copy bullet prompt</button>
+        </div>
+        <div id="manual-copy" hidden>
+          <label id="manual-copy-label" for="manual-keywords" class="input-label">Selected keywords</label>
+          <textarea id="manual-keywords" readonly rows="4" aria-describedby="copy-status"></textarea>
+        </div>
+        <div class="step-actions"><button id="continue-resume" class="analyze-button" type="button">Continue to résumé</button></div>
+      </section>
+      <section id="resume-step" aria-labelledby="resume-heading" hidden>
+        <div class="step-heading">
+          <h2 id="resume-heading" tabindex="-1">STEP 3: RÉSUMÉ</h2>
+          <button id="back-to-keywords" class="back-button" type="button">Back to keywords</button>
+        </div>
+        <p id="comparison-scope" class="comparison-scope"></p>
+        <form id="resume-form" novalidate>
+          <label for="resume-pdf" class="input-label">Résumé PDF</label>
+          <input id="resume-pdf" type="file" accept="application/pdf,.pdf" aria-describedby="resume-hint resume-error" />
+          <p id="resume-hint" class="message">Up to 8 MB · 30 pages</p>
+          <p id="resume-error" class="message error" role="alert" hidden></p>
+          <button id="compare-resume" class="analyze-button" type="submit" aria-live="polite">Compare résumé</button>
+        </form>
+        <div id="resume-preview" hidden aria-busy="false">
+          <h3 id="resume-preview-heading" class="sr-only" tabindex="-1">Résumé with keyword highlights</h3>
+          <div class="match-controls" aria-label="Highlight visibility">
+            <label class="category-option"><input type="checkbox" id="show-exact" checked /><span class="legend-exact">Exact matches</span></label>
+            <label class="category-option"><input type="checkbox" id="show-partial" checked /><span class="legend-partial">Partial matches</span></label>
+          </div>
+          <details class="matching-rules"><summary>Matching rules</summary><p>Exact matches are whole words, ignoring case. Adjacent words shared by both documents form phrase highlights. Partial matches between alphabetic English words share at least five starting letters covering 70% of the longer word. Names containing punctuation, such as C++ or Node.js, require an exact match. Partial matches are spelling similarities, not equivalent meanings.</p></details>
+          <p id="resume-note" class="message" role="status"></p>
+          <div class="pdf-toolbar">
+            <div id="page-navigation" class="page-navigation" hidden><button id="previous-page" type="button">Previous page</button><span id="page-position" role="status" aria-live="polite"></span><button id="next-page" type="button">Next page</button></div>
+            <div class="zoom-controls"><button id="zoom-out" type="button" aria-label="Zoom out">−</button><span id="zoom-level" role="status" aria-live="polite">Fit width</span><button id="zoom-in" type="button" aria-label="Zoom in">+</button></div>
+          </div>
+          <p id="page-match-status" class="message" role="status"></p>
+          <div id="pdf-stage" class="pdf-stage" tabindex="0" aria-label="Résumé PDF preview; scroll to read the page"></div>
+          <details class="highlighted-terms"><summary>Highlighted text</summary><ul id="highlighted-text-list"></ul></details>
+        </div>
+      </section>
+    </div>
+    <div class="copy-notification">
+      <p id="copy-status" class="copy-toast" role="status" aria-live="polite" aria-atomic="true"></p>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
