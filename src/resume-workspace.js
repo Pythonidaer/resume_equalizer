@@ -155,6 +155,22 @@ export function createResumeWorkspace(root, state, dependencies = {}) {
       if (!changed && state.resume.comparison) requestAnimationFrame(() => { void renderPage(); });
     },
     leave() { if (state.resume.busy) void discard(); else preview.cancel(); },
-    reset() { void discard(); state.resume = createResumeState(); $('#resume-pdf').value = ''; message(); },
+    reset() {
+      void discard();
+      state.resume = createResumeState();
+      $('#resume-pdf').value = '';
+      $('#comparison-scope').textContent = '';
+      $('#highlighted-text-list').replaceChildren();
+      $('#page-match-status').textContent = '';
+      $('#page-position').textContent = '';
+      $('#zoom-level').textContent = 'Fit width';
+      $('#page-navigation').hidden = true;
+      $('#show-exact').checked = true;
+      $('#show-partial').checked = true;
+      $('.matching-rules').open = false;
+      $('.highlighted-terms').open = false;
+      updateHighlights();
+      message();
+    },
   };
 }

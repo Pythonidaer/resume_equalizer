@@ -206,3 +206,88 @@ test('bullet prompt clipboard failure provides a labeled manual-copy field',asyn
   assert($('#manual-keywords').value.includes('First ask which mode I want'));
   assert.equal(document.activeElement,$('#manual-keywords'));
 });
+
+function assertFreshInput() {
+  assert.equal($('#input-step').hidden,false);
+  assert.equal($('#keywords-step').hidden,true);
+  assert.equal($('#resume-step').hidden,true);
+  assert.equal($('#source-text').value,'');
+  assert.equal($('#source-pdf').value,'');
+  assert.equal($('#resume-pdf').value,'');
+  assert.equal($('#paste-tab').getAttribute('aria-selected'),'true');
+  assert.equal($('#pdf-tab').getAttribute('aria-selected'),'false');
+  assert.equal($('#paste-tab').tabIndex,0);
+  assert.equal($('#pdf-tab').tabIndex,-1);
+  assert.equal($('#paste-panel').hidden,false);
+  assert.equal($('#pdf-panel').hidden,true);
+  assert.equal($('#results').children.length,0);
+  assert.equal($('#copy-bar').hidden,true);
+  assert.equal($('#manual-copy').hidden,true);
+  assert.equal($('#manual-keywords').value,'');
+  assert.equal($('#copy-status').textContent,'');
+  assert.equal($('#input-error').hidden,true);
+  assert.equal($('#analyze').textContent,'Analyze');
+  assert.equal(document.activeElement,$('#input-heading'));
+}
+test('logo starts a fresh input session without navigation or another analysis request',async()=>{
+  await analyze('We develop reliable applications.');
+  $('[data-toggle="VERB"]').click();
+  [...document.querySelectorAll('[data-word]')].find(b=>b.textContent==='✓develop').click();
+  navigator.clipboard.writeText=async()=>{throw new Error('denied');};
+  $('#copy-keywords').click();await tick();
+  const url=dom.window.location.href;
+  const requestCount=workers.length;
+  assert.equal($('#start-over').tagName,'BUTTON');
+  assert.equal($('#start-over').type,'button');
+  assert.match($('#start-over').getAttribute('aria-label'),/start over/);
+  $('#start-over').click();
+  assertFreshInput();
+  assert.equal(dom.window.location.href,url);
+  assert.equal(workers.length,requestCount);
+  await analyze('They test software.');
+  assert(!$('#results').textContent.includes('develop'));
+  assert.equal($('#copy-bar').hidden,true);
+});
+test('logo cancels active analysis and rejects its late result',async()=>{
+  $('#source-text').value='We build applications.';fire($('#source-text'),'input');fire($('#input-form'),'submit');
+  const stale=workers.at(-1);
+  $('#start-over').click();
+  assert.equal(stale.terminated,true);
+  stale.deliver();await tick();
+  assertFreshInput();
+  assert.equal($('#processing-status').textContent,'');
+  assert.equal($('#result-status').textContent,'');
+});
+test('logo resets Step 3 controls, validation and comparison presentation',async()=>{
+  await analyze('We develop applications.');
+  $('#continue-resume').click();
+  fire($('#resume-form'),'submit');await tick();
+  assert.equal($('#resume-error').hidden,false);
+  $('#show-exact').checked=false;fire($('#show-exact'),'change');
+  $('.matching-rules').open=true;
+  $('#start-over').click();
+  assertFreshInput();
+  assert.equal($('#resume-error').hidden,true);
+  assert.equal($('#resume-preview').hidden,true);
+  assert.equal($('#comparison-scope').textContent,'');
+  assert.equal($('#pdf-stage').children.length,0);
+  assert.equal($('#highlighted-text-list').children.length,0);
+  assert.equal($('#show-exact').checked,true);
+  assert.equal($('#show-partial').checked,true);
+  assert.equal($('.matching-rules').open,false);
+  assert.equal($('#pdf-stage').classList.contains('hide-exact'),false);
+});
+test('logo resets the PDF tab and ignores a pending clipboard failure',async()=>{
+  await analyze('We develop applications.');
+  let rejectCopy;
+  navigator.clipboard.writeText=()=>new Promise((resolve,reject)=>{rejectCopy=reject;});
+  $('#copy-bullet-prompt').click();
+  $('#start-over').click();
+  rejectCopy(new Error('denied'));await tick();
+  assertFreshInput();
+  $('#pdf-tab').click();
+  fire($('#input-form'),'submit');await tick();
+  assert.match($('#input-error').textContent,/Choose a PDF/);
+  $('#start-over').click();
+  assertFreshInput();
+});

@@ -49,3 +49,13 @@ Executed November 26, 2026 (America/New_York). Exported the current Site source 
 - The browser log entries inspected were unrelated browser-extension metadata errors.
 - The original MIT license and attribution are retained. Personal resumes, source job-description inputs, Sites credentials/configuration, generated PDF fixtures, node_modules and dist are excluded from the replacement tree.
 - The original application remains recoverable through prior Git commits. GitHub Actions deployment is separately observable after the commit and requires Pages to be enabled with GitHub Actions as the publishing source.
+
+## Header and start-over verification
+
+Executed November 28, 2026. Synced the Site source from production GitHub commit b642540b2793ca8705de743e22dab3ff479ffea4 before making these changes. The repository's Pages workflow for that baseline had completed successfully.
+
+- All 48 automated tests passed, including four new logo-reset tests; the production build passed. Tests cover fresh input, cleared results/selections/manual copy, cancellation of active analysis, ignored late worker/clipboard responses, reset of PDF tabs, Step 3 controls/errors, focus, and unchanged URL. Reset does not initiate another NLP request.
+- Live Chrome: computed desktop top padding and header bottom padding were both 25px; at a 375px mobile frame both were 22px. Mobile root clientWidth and scrollWidth were both 375px. Screenshots inspected.
+- Analyzed pasted text, selected a keyword, then activated the logo with Enter. The app returned to empty Paste text, cleared results and selections, focused the Input heading, and kept the same URL.
+- Uploaded a synthetic input PDF, analyzed it, uploaded the synthetic document again as a résumé, rendered exact highlights, changed highlight visibility, then activated the logo with Space. Both file-input values and source text were empty, the preview was hidden, its marks/results were removed, and the exact-highlight default was restored.
+- Mobile pasted analysis and logo click returned to a fresh Step 1. The logo is a native button; reset uses in-memory state and DOM updates with no reload, navigation, or fetch call. Browser resource timing was not available through the inspection surface, so a separate network-request trace was not collected.

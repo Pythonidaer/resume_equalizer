@@ -43,6 +43,7 @@ $('#back-to-input').addEventListener('click', () => {
   copyReset();
   showStep('input');
 });
+$('#start-over').addEventListener('click', startOver);
 
 function copyReset() {
   copyRequest++;
@@ -88,15 +89,28 @@ function invalidate() {
   $('#pdf-status').textContent = '';
   showStep('input', false);
 }
-function changeTab(index) {
-  if (state.mode === (index === 0 ? 'paste' : 'pdf')) return;
-  invalidate();
-  state.mode = index === 0 ? 'paste' : 'pdf';
+function updateTabs(index) {
   tabs.forEach((tab, i) => {
     tab.setAttribute('aria-selected', String(i === index));
     tab.tabIndex = i === index ? 0 : -1;
     panels[i].hidden = i !== index;
   });
+}
+function changeTab(index) {
+  if (state.mode === (index === 0 ? 'paste' : 'pdf')) return;
+  invalidate();
+  state.mode = index === 0 ? 'paste' : 'pdf';
+  updateTabs(index);
+}
+function startOver() {
+  invalidate();
+  state.mode = 'paste';
+  state.sourceText = '';
+  state.file = null;
+  $('#input-form').reset();
+  $('#manual-copy-label').textContent = 'Selected keywords';
+  updateTabs(0);
+  showStep('input');
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => changeTab(index));
